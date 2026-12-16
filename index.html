@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA Proxy</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #10111c;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h1 {
+  margin-top: 120px;
+  font-size: 55px;
+  color: #9b7bff;
+  letter-spacing: 5px;
+}
+
+p { color: #aaa; }
+
+.search {
+  margin: 35px auto;
+  max-width: 500px;
+  padding: 15px;
+}
+
+input {
+  width: 100%;
+  padding: 18px;
+  border-radius: 15px;
+  border: 1px solid #444;
+  background: #222436;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  margin-top: 15px;
+  padding: 16px 40px;
+  background: #8257ee;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 17px;
+}
+
+button:active {
+  background: #6740ce;
+}
+
+footer {
+  margin-top: 100px;
+  color: #666;
+}
+</style>
+</head>
+
+<body>
+
+<h1>NOVA</h1>
+<p>Your web portal</p>
+
+<div class="search">
+  <input id="site" placeholder="Enter website address...">
+  <button onclick="go()">GO</button>
+</div>
+
+<footer>
+  Powered by NOVA
+</footer>
+
+<script>
+function go() {
+  let site = document.getElementById("site").value.trim();
+
+  if (!site) return;
+
+  if (!/^https?:\/\//i.test(site)) {
+    site = "https://" + site;
+  }
+
+  try {
+    const url = new URL(site);
+
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      window.open(url.href, "_blank");
+    }
+  } catch (e) {
+    alert("Please enter a valid website address.");
+  }
+}
+</script>
+
+</body>
+</html>
+
