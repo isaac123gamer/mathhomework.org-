@@ -1,0 +1,50 @@
+import http from "node:http";
+
+const TARGET_ORIGIN = "https://api.example.com";
+const PORT = 3001;
+
+const server = http.createServer(async (req, res) => {
+  // Basic CORS headers for local frontend development
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+
+  if (req.method === "OPTIONS") {
+    res.writeHead(204);
+    return res.end();
+  }
+
+  try {
+    const targetUrl = new URL(req.url || "/", TARGET_ORIGIN);
+    const headers = { ...req.headers };
+    delete headers.host;
+
+    const body =
+      req.method !== "GET" && req.method !== "HEAD"
+        ? await new Promise((resolve) => {
+            const chunks = [];
+            req.on("data", (c) => chunks.push(c));
+            req.on("end", () => resolve(Buffer.concat(chunks)));
+          })
+        : undefined;
+
+    const upstream = await fetch(targetUrl, {
+      method: req.method,
+      headers,
+      body,
+    });
+
+    res.writeHead(upstream.status, {
+      "Content-Type": upstream.headers.get("content-type") || "application/octet-stream",
+    });
+    const buffer = Buffer.from(await upstream.arrayBuffer());
+    res.end(buffer);
+  } catch (err) {
+    res.writeHead(502, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "Upstream request failed", detail: err.message }));
+  }
+});
+
+server.listen(PORT, () => {
+  console.log(`Local dev proxy running at http://localhost:${PORT}`);
+});
