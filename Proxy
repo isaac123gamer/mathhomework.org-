@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: white;
+  color: #202124;
+  text-align: center;
+}
+header {
+  text-align: right;
+  padding: 20px;
+}
+.logo {
+  font-size: 75px;
+  font-weight: bold;
+  margin-top: 100px;
+  letter-spacing: -5px;
+}
+.blue { color: #4285f4; }
+.red { color: #ea4335; }
+.yellow { color: #fbbc05; }
+.green { color: #34a853; }
+
+.search {
+  width: 85%;
+  max-width: 580px;
+  margin: 20px auto;
+  display: flex;
+  border: 1px solid #dfe1e5;
+  border-radius: 30px;
+  padding: 10px;
+  box-shadow: 0 1px 5px #ddd;
+}
+.search input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  padding: 8px;
+}
+button {
+  border: none;
+  background: #f8f9fa;
+  padding: 12px 18px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+button:hover {
+  background: #eee;
+}
+.note {
+  color: #777;
+  font-size: 13px;
+  margin: 30px;
+}
+</style>
+</head>
+<body>
+
+<header>Search | Videos</header>
+
+<h1 class="logo">
+<span class="blue">S</span><span class="red">e</span><span class="yellow">a</span><span class="blue">r</span><span class="green">c</span><span class="red">h</span>
+</h1>
+
+<form class="search" id="searchForm">
+<input id="query" placeholder="Search or enter a website..." />
+<button type="submit">Search</button>
+</form>
+
+<button onclick="openWebsite()">Open Website</button>
+<button onclick="clearSearch()">Clear</button>
+
+<p class="note">
+Search the web or open supported websites.
+</p>
+
+<script>
+function openWebsite() {
+  let value = document.getElementById("query").value.trim();
+
+  if (!value) return;
+
+  if (!value.startsWith("http://") &&
+      !value.startsWith("https://")) {
+    value = "https://" + value;
+  }
+
+  try {
+    const url = new URL(value);
+    if (url.hostname.includes(".")) {
+      window.open(url.href, "_blank", "noopener");
+    }
+  } catch {
+    alert("Enter a valid website address.");
+  }
+}
+
+document.getElementById("searchForm").onsubmit = function(e) {
+  e.preventDefault();
+
+  const value = document.getElementById("query").value.trim();
+  if (!value) return;
+
+  if (value.includes(".") && !value.includes(" ")) {
+    openWebsite();
+  } else {
+    window.open(
+      "https://www.google.com/search?q=" +
+      encodeURIComponent(value),
+      "_blank",
+      "noopener"
+    );
+  }
+};
+
+function clearSearch() {
+  document.getElementById("query").value = "";
+}
+</script>
+
+</body>
+</html>
